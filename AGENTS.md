@@ -1,4 +1,4 @@
-# Regras do projeto · Quiz de Natal da família
+# Regras do projeto · Ho Ho Quem?
 
 1. Antes de qualquer tarefa, leia `docs/PRD.md`. Ele é a fonte da verdade.
 2. Tarefa principal: o organizador abre o quiz no telão e sai com o time campeão revelado. Toda decisão serve a ela.

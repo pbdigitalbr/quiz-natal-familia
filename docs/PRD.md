@@ -1,4 +1,4 @@
-# PRD — Quiz de Natal da família
+# PRD — Ho Ho Quem?
 
 > **PRD = Documento de Requisitos do Produto.** É a ficha do app, com as regras escritas antes do código.
 > A IA lê este arquivo antes de qualquer tarefa. O que não estiver decidido está marcado como **[A DEFINIR]**: não deixe a IA inventar.
