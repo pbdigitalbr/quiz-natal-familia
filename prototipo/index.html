@@ -173,6 +173,12 @@
   .alternativa .selo-certa { margin-left: auto; display: inline-flex; align-items: center; gap: .3em; font-family: var(--f-marca); font-weight: 700; font-size: .62em; text-transform: uppercase; letter-spacing: .06em; }
   .alternativa .selo-certa svg { width: 1.3em; height: 1.3em; }
   .alternativa.apagada { opacity: .28; }
+  /* Antes da revelação, cada alternativa é um botão: o time da vez clica na dele. */
+  button.alternativa { width: 100%; min-height: 0; justify-content: flex-start; text-align: left; }
+  button.alternativa:hover { background: #fff; box-shadow: var(--sombra), inset 0 0 0 3px var(--dourado); }
+  .vez { display: flex; align-items: center; flex-wrap: wrap; gap: .3em .5em; margin: 0 0 clamp(10px, 2vh, 20px); color: var(--texto-2); font-weight: 600; font-size: clamp(1.05rem, min(1.8vw, 3.2vh), 1.8rem); line-height: 1.25; }
+  .vez .ja { flex-basis: 100%; color: var(--dourado); font-size: .78em; }
+  .vez strong { background: var(--vermelho); color: #fff; font-family: var(--f-marca); font-weight: 700; border-radius: 999px; padding: .15em .75em; overflow-wrap: anywhere; }
 
   .controle { margin-top: auto; padding-top: clamp(16px, 4vh, 40px); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .controle .rotulo-c { color: var(--texto-2); font-weight: 600; margin-right: 4px; }
@@ -180,7 +186,13 @@
   .controle .time:hover { box-shadow: inset 0 0 0 2px var(--texto-3); }
   .controle .time[aria-pressed=true] { background: var(--creme); color: var(--pinheiro); box-shadow: none; }
   .controle .time svg { display: none; }
-  .controle .time[aria-pressed=true] svg { display: block; color: var(--vermelho); }
+  .controle .time.escolheu svg { display: block; color: var(--dourado); }
+  .controle .time[aria-pressed=true].escolheu svg { color: var(--vermelho); }
+  .escolhas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .escolhas li { display: inline-flex; align-items: center; gap: 8px; background: var(--pinheiro-linha); border-radius: var(--r-p); padding: 10px 14px; font-weight: 600; font-size: clamp(1rem, min(1.5vw, 2.8vh), 1.45rem); overflow-wrap: anywhere; }
+  .escolhas li.acertou { background: var(--dourado); color: var(--pinheiro); }
+  .escolhas li svg { width: 1.1em; height: 1.1em; flex: none; }
+  .escolhas li strong { font-family: var(--f-marca); }
   .controle .empurra { margin-left: auto; }
 
   .placar { background: var(--pinheiro-fundo); border-left: 2px solid var(--pinheiro-borda); padding: clamp(16px, 3.2vh, 40px) clamp(14px, 1.6vw, 28px); display: flex; flex-direction: column; }
@@ -277,6 +289,78 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  .escolhas li.duende-ponto { background: var(--vermelho); color: #fff; }
+  /* ===== Modo de jogo (tela do organizador) ===== */
+  .modos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .modo { position: relative; display: block; cursor: pointer; border: 2px solid #D8CDB8; border-radius: var(--r-m); padding: 16px 16px 16px 54px; background: #FFFDF8; transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+  .modo:hover { border-color: #BFB197; }
+  .modo input { position: absolute; left: 18px; top: 19px; width: 22px; height: 22px; margin: 0; accent-color: var(--pinheiro); cursor: pointer; }
+  .modo strong { display: block; font-size: 1.12rem; }
+  .modo span { display: block; margin-top: 4px; color: #3F5F53; font-size: .96rem; }
+  .modo .modo-tag { display: inline-block; margin-top: 10px; font-size: .82rem; font-weight: 700; color: var(--pinheiro); background: rgba(242,177,52,.35); border-radius: 6px; padding: 1px 8px; }
+  .modo:has(input:checked) { border-color: var(--pinheiro); background: #F1F6F2; box-shadow: inset 0 0 0 1px var(--pinheiro); }
+  .modo:has(input:focus-visible) { outline: 3px solid var(--dourado); outline-offset: 2px; }
+  .entrar-time { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #E6DCC8; color: #3F5F53; font-size: .96rem; }
+  .entrar-time label { flex-basis: 100%; }
+  .entrar-time input[type=text] { width: 8.5em; text-transform: uppercase; letter-spacing: .18em; font-weight: 700; }
+
+  /* ===== Sala dos celulares (telão) ===== */
+  .btn-sala { min-height: 44px; padding: 0 14px; font-size: .95rem; background: var(--creme); color: var(--pinheiro); font-weight: 700; gap: 8px; }
+  .btn-sala .bola { width: 10px; height: 10px; border-radius: 999px; background: #2E9E6B; flex: none; }
+  .btn-sala.abrindo .bola { background: var(--dourado); }
+  .btn-sala.erro { background: var(--vermelho); color: #fff; }
+  .btn-sala.erro .bola { background: #fff; }
+  .qr-sala { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: clamp(12px, 3vh, 40px); background: rgba(10,42,32,.97); overflow-y: auto; }
+  .qr-caixa { width: min(1040px, 100%); background: var(--creme); color: var(--pinheiro); border-radius: var(--r-g); padding: clamp(18px, 3.4vh, 40px); box-shadow: var(--sombra); }
+  .qr-caixa h2 { margin: 0; font-family: var(--f-marca); font-size: clamp(1.6rem, min(3.4vw, 5vh), 3rem); line-height: 1.1; }
+  .qr-passos { margin: 10px 0 0; padding-left: 1.3em; color: #3F5F53; font-size: clamp(1rem, min(1.6vw, 2.6vh), 1.4rem); }
+  .qr-corpo { display: grid; grid-template-columns: auto minmax(0,1fr); gap: clamp(16px, 3vw, 40px); align-items: center; margin-top: clamp(14px, 2.6vh, 28px); }
+  .qr { width: clamp(200px, min(30vw, 44vh), 380px); aspect-ratio: 1; background: #fff; border-radius: var(--r-m); padding: 10px; display: grid; place-items: center; color: #6B7F76; text-align: center; font-size: .9rem; }
+  .qr svg { display: block; width: 100%; height: 100%; }
+  .qr-rotulo { margin: 0; font-weight: 600; color: #3F5F53; }
+  .qr-codigo { margin: 0; font-family: var(--f-marca); font-weight: 700; font-size: clamp(3rem, min(8vw, 12vh), 6.5rem); letter-spacing: .12em; line-height: 1; color: var(--vermelho); }
+  .qr-link { margin: 6px 0 0; font-size: .95rem; color: #3F5F53; overflow-wrap: anywhere; }
+  .qr-times { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .qr-times li { border-radius: 999px; padding: 6px 14px; font-weight: 600; background: #EFE6D3; font-size: .95rem; }
+  .qr-times li.on { background: var(--pinheiro); color: var(--creme); }
+  .qr-status { margin: 12px 0 0; font-weight: 600; min-height: 1.4em; }
+  .qr-status.erro { color: var(--vermelho-escuro); }
+  .qr-acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: clamp(14px, 2.6vh, 28px); }
+  .qr-acoes .btn-linha { color: var(--pinheiro); box-shadow: inset 0 0 0 2px #BFB197; }
+  .qr-acoes .btn-linha:hover { background: rgba(15,61,46,.06); }
+
+  /* ===== Celular do time ===== */
+  #jogador { min-height: 100vh; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .cel-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cel-cab .marca { font-size: 1.4rem; }
+  .cel-status { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--texto-2); }
+  .cel-status::before { content: ""; width: 10px; height: 10px; border-radius: 999px; background: #3FB37F; flex: none; }
+  .cel-status.abrindo::before { background: var(--dourado); }
+  .cel-status.erro::before { background: var(--vermelho); }
+  .cel-time { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--pinheiro-linha); border-radius: var(--r-p); padding: 6px 6px 6px 14px; font-weight: 600; }
+  .cel-time strong { font-family: var(--f-marca); color: var(--dourado); }
+  .cel-time .btn-texto { color: var(--creme); }
+  .cel-time .btn-texto:hover { background: rgba(255,246,229,.1); }
+  .cel-caixa { background: var(--creme); color: var(--pinheiro); border-radius: var(--r-g); padding: 20px; box-shadow: var(--sombra); }
+  .cel-caixa.ok { background: var(--dourado); }
+  .cel-caixa h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
+  .cel-num { margin: 0 0 6px; font-weight: 700; color: var(--vermelho); font-family: var(--f-marca); }
+  .cel-lista { display: grid; gap: 10px; margin-top: 16px; }
+  .cel-lista button { width: 100%; min-height: 64px; justify-content: flex-start; text-align: left; background: #fff; color: var(--pinheiro); box-shadow: inset 0 0 0 2px #D8CDB8; font-size: 1.1rem; font-weight: 600; padding: 10px 14px; gap: 12px; }
+  .cel-lista button:hover { box-shadow: inset 0 0 0 3px var(--dourado); }
+  .cel-lista .letra { flex: none; width: 40px; height: 40px; font-size: 1.1rem; }
+  .cel-grande { margin: 0; font-family: var(--f-marca); font-weight: 700; font-size: 2rem; line-height: 1.1; }
+  .cel-texto { margin: 8px 0 0; color: #3F5F53; font-size: 1.05rem; }
+  .cel-caixa.ok .cel-texto { color: var(--pinheiro); }
+  .cel-caixa .btn-texto { margin-top: 10px; }
+
+  @media (max-width: 760px) {
+    .modos { grid-template-columns: minmax(0,1fr); }
+    .qr-corpo { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; }
+    .qr-times { justify-content: center; }
+    .qr-acoes .btn-ouro, .qr-acoes .btn-linha { flex: 1 1 100%; }
+  }
 </style>
 </head>
 <body>
@@ -363,7 +447,7 @@
       <h1 class="marca"><svg width="64" height="64" aria-hidden="true"><use href="#logo"/></svg><span>Ho Ho <span class="quem">Quem?</span></span></h1>
       <p class="tag">O quiz da família na noite de Natal</p>
     </div>
-    <span class="selo">Tela do organizador · a família só vê o telão</span>
+    <span class="selo">Tela do organizador</span>
     <svg class="noel-topo" viewBox="0 0 140 160" aria-hidden="true"><use href="#noel"/></svg>
   </header>
 
@@ -397,6 +481,22 @@
     <ol class="lista" id="lista-perguntas"></ol>
   </section>
 
+  <section class="painel" aria-labelledby="t-modo">
+    <div class="painel-cab"><span class="num" aria-hidden="true">3</span><h2 id="t-modo">Modo de jogo</h2></div>
+    <p class="ajuda">Escolha como os times respondem. Nos dois modos a letra de cada time fica escondida, e a certa só aparece quando você aperta Revelar resposta.</p>
+    <fieldset class="modos">
+      <legend class="sr">Modo de jogo</legend>
+      <label class="modo"><input type="radio" name="modo" value="conduzido"><strong>O organizador conduz</strong><span>Você escolhe pelos times no telão: cada time fala a alternativa, na vez dele, e você clica nela.</span><span class="modo-tag">Funciona sem internet</span></label>
+      <label class="modo"><input type="radio" name="modo" value="celular"><strong>Cada time responde pelo celular</strong><span>Aparece um QR code no telão para os times entrarem. Cada time escolhe o próprio nome e responde escondido no celular.</span><span class="modo-tag">Precisa de internet</span></label>
+    </fieldset>
+    <form class="entrar-time" id="form-entrar">
+      <label for="codigo-entrar">Está no celular de um time? Digite o código da sala que aparece no telão:</label>
+      <input type="text" id="codigo-entrar" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <button type="submit" class="btn-vermelho">Entrar na sala</button>
+      <p class="aviso" id="aviso-entrar" role="alert" style="flex-basis:100%;margin:0"></p>
+    </form>
+  </section>
+
   <div class="barra-comecar">
     <div class="acoes" style="margin:0">
       <button type="button" class="btn-linha" id="btn-exemplo">Carregar exemplo</button>
@@ -415,9 +515,10 @@
   <section class="palco" aria-live="polite">
     <div class="telao-cab">
       <div class="marca"><svg width="56" height="56" aria-hidden="true"><use href="#logo"/></svg><span class="nome-marca">Ho Ho <span class="quem">Quem?</span></span></div>
-      <div class="cab-dir"><div class="contador" id="contador"></div><button type="button" class="btn-linha sair btn-som" id="btn-som" title="Liga ou desliga o som do duende. A escolha fica salva neste aparelho."><svg class="ico" aria-hidden="true"><use href="#i-som"/></svg><span id="btn-som-texto">Som ligado</span></button><button type="button" class="btn-linha sair" id="btn-sair" title="Volta para a tela do organizador. O placar fica guardado."><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg>Pausar</button></div>
+      <div class="cab-dir"><div class="contador" id="contador"></div><button type="button" class="btn-sala oculto" id="btn-sala" title="Mostra o QR code e o código para os times entrarem pelo celular."><span class="bola" aria-hidden="true"></span><span id="btn-sala-texto">Sala</span></button><button type="button" class="btn-linha sair btn-som" id="btn-som" title="Liga ou desliga o som do duende. A escolha fica salva neste aparelho."><svg class="ico" aria-hidden="true"><use href="#i-som"/></svg><span id="btn-som-texto">Som ligado</span></button><button type="button" class="btn-linha sair" id="btn-sair" title="Volta para a tela do organizador. O placar fica guardado."><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg>Pausar</button></div>
     </div>
     <h2 class="pergunta" id="pergunta-telao"></h2>
+    <p class="vez" id="vez-telao"></p>
     <div class="alternativas" id="alternativas-telao"></div>
     <div class="controle" id="controle"></div>
   </section>
@@ -430,6 +531,42 @@
     </div>
   </aside>
 </div>
+
+<!-- ============ SALA: QR CODE PARA OS CELULARES ============ -->
+<div id="qr-sala" class="qr-sala oculto" role="dialog" aria-modal="true" aria-labelledby="qr-titulo">
+  <div class="qr-caixa">
+    <h2 id="qr-titulo">Cada time responde pelo celular</h2>
+    <ol class="qr-passos">
+      <li>Aponte a câmera do celular para o QR code (ou digite o código da sala na página do jogo).</li>
+      <li>Escolha o seu time.</li>
+      <li>Responda no celular. O telão só mostra quem já respondeu, sem a letra.</li>
+    </ol>
+    <div class="qr-corpo">
+      <div class="qr" id="qr-imagem" role="img" aria-label="QR code para entrar na sala"></div>
+      <div>
+        <p class="qr-rotulo">Código da sala</p>
+        <p class="qr-codigo" id="qr-codigo"></p>
+        <p class="qr-link" id="qr-link"></p>
+        <ul class="qr-times" id="qr-times" aria-label="Celulares conectados por time"></ul>
+        <p class="qr-status" id="qr-status" role="status"></p>
+      </div>
+    </div>
+    <div class="qr-acoes">
+      <button type="button" class="btn-linha" id="btn-qr-conduzir" title="Troca para o modo em que você escolhe pelos times no telão. O placar continua.">Continuar sem celulares</button>
+      <button type="button" class="btn-ouro btn-grande" id="btn-qr-ok"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CELULAR DO TIME ============ -->
+<section id="jogador" class="oculto" aria-live="polite">
+  <div class="cel-cab">
+    <div class="marca"><svg width="40" height="40" aria-hidden="true"><use href="#logo"/></svg><span>Ho Ho <span class="quem">Quem?</span></span></div>
+    <span class="cel-status abrindo" id="cel-status" role="status">Conectando</span>
+  </div>
+  <div class="cel-time oculto" id="cel-time"></div>
+  <div class="cel-caixa" id="cel-caixa"></div>
+</section>
 
 <!-- ============ DUENDE ROUBA O PONTO (quando ninguém acerta) ============ -->
 <div id="roubo" class="roubo oculto" role="status" aria-live="assertive">
@@ -509,6 +646,8 @@
     el("organizador").classList.toggle("oculto", tela !== "organizador");
     el("telao").classList.toggle("oculto", tela !== "telao");
     el("final").classList.toggle("oculto", tela !== "final");
+    el("jogador").classList.toggle("oculto", tela !== "jogador");
+    if (tela !== "telao") el("qr-sala").classList.add("oculto");
     window.scrollTo(0, 0);
   }
 
@@ -692,12 +831,15 @@
       return;
     }
     aviso.textContent = "";
-    // Retoma o jogo pausado, se existir; senão começa do zero.
-    if (!estado.jogo || estado.jogo.fim) {
-      estado.jogo = { atual: 0, revelada: false, placar: estado.times.map(function () { return 0; }), acertos: [], fim: false, roubados: 0 };
+    // Retoma o jogo pausado, se existir; senão começa do zero. O modo pode mudar na pausa.
+    var novo = !estado.jogo || estado.jogo.fim;
+    if (novo) {
+      estado.jogo = { id: idNovo(), atual: 0, revelada: false, placar: estado.times.map(function () { return 0; }), acertos: [], fim: false, roubados: 0, escolhas: null, vez: 0, ultimo: null, modo: modoEscolhido(), sala: null, saguao: false };
     }
+    definirModo(estado.jogo, modoEscolhido(), novo);
     salvar();
     desenharTelao();
+    if (estado.jogo.modo === "celular") abrirSala();
   });
 
   /* ---------------- Telão ---------------- */
@@ -806,23 +948,196 @@
     fecharRoubo();
   }, true);
 
+  /* ---------------- Modo de jogo ---------------- */
+  // "conduzido": o organizador escolhe pelos times no telão.
+  // "celular": cada time responde pelo próprio celular; o telão abre uma sala (PeerJS) com QR code.
+  function modoEscolhido() { return estado.modo === "celular" ? "celular" : "conduzido"; }
+  function desenharModo() {
+    var m = modoEscolhido();
+    Array.prototype.forEach.call(document.querySelectorAll("input[name=modo]"), function (r) { r.checked = r.value === m; });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=modo]"), function (r) {
+    r.addEventListener("change", function () { if (r.checked) { estado.modo = r.value; salvar(); } });
+  });
+
+  function idNovo() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  // Código da sala: 4 caracteres, sem I, O, 0 e 1 (que se confundem no telão).
+  var ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function codigoNovo() {
+    var c = "", v = new Uint32Array(4);
+    (window.crypto || window.msCrypto).getRandomValues(v);
+    for (var k = 0; k < 4; k++) c += ALFABETO[v[k] % ALFABETO.length];
+    return c;
+  }
+  function limparCodigo(t) {
+    t = String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return t.length === 4 ? t : "";
+  }
+  // O link do celular aponta para esta mesma página. Aberta pelo arquivo (file://), usa o link publicado.
+  var LINK_PUBLICADO = "https://pbdigitalbr.github.io/quiz-natal-familia/prototipo/";
+  function linkSala(c) {
+    var base = /^https?:$/.test(location.protocol) ? location.href.split(/[?#]/)[0] : LINK_PUBLICADO;
+    return base + "?sala=" + c;
+  }
+
+  el("form-entrar").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var c = limparCodigo(el("codigo-entrar").value);
+    if (!c) { el("aviso-entrar").textContent = "O código da sala tem 4 letras ou números, do jeito que aparece no telão."; return; }
+    location.href = linkSala(c);
+  });
+
+  // Bibliotecas do modo celular: ficam em vendor/ e só carregam quando esse modo é usado.
+  // O modo conduzido não depende delas nem de internet.
+  var carregando = {};
+  function carregarScript(src, pronto) {
+    if (pronto()) return Promise.resolve();
+    if (!carregando[src]) {
+      carregando[src] = new Promise(function (ok, falha) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = function () { pronto() ? ok() : falha(new Error("biblioteca")); };
+        s.onerror = function () { delete carregando[src]; falha(new Error("biblioteca")); };
+        document.head.appendChild(s);
+      });
+    }
+    return carregando[src];
+  }
+  function carregarPeer() {
+    if (!window.RTCPeerConnection) return Promise.reject(new Error("webrtc"));
+    return carregarScript("vendor/peerjs-1.5.5.min.js", function () { return typeof window.Peer === "function"; });
+  }
+  function carregarQr() { return carregarScript("vendor/qrcode-generator-2.0.4.js", function () { return typeof window.qrcode === "function"; }); }
+
+  var PREFIXO = "hohoquem-natal-";
+  var ESPERA_RESULTADO = 1500; // o certo/errado chega ao celular depois de aparecer no telão
+
+  /* ---------------- Escolha por time ---------------- */
+  // vez = time por quem o organizador escolhe no telão agora; -1 = ninguém (alternativas não clicáveis).
+  // A letra escolhida fica escondida até a revelação, para ninguém copiar.
+  function primeiraSemEscolha(jogo) {
+    for (var i = 0; i < jogo.escolhas.length; i++) if (jogo.escolhas[i] === null) return i;
+    return -1;
+  }
+  function garantirEscolhas(jogo) {
+    if (!jogo.escolhas || jogo.escolhas.length !== estado.times.length) {
+      // Jogo salvo antes desta regra (ou com outro número de times): a pergunta recomeça sem escolhas.
+      jogo.escolhas = estado.times.map(function () { return null; });
+      jogo.vez = jogo.modo === "celular" ? -1 : 0;
+      jogo.ultimo = null;
+      jogo.revelada = false;
+    }
+    if (typeof jogo.vez !== "number" || jogo.vez < -1 || jogo.vez >= estado.times.length) jogo.vez = -1;
+    if (jogo.modo !== "celular" && !jogo.revelada && jogo.vez === -1) jogo.vez = primeiraSemEscolha(jogo);
+  }
+
+  // Próximo time sem escolha, depois do time da vez. -1 quando todos já escolheram.
+  function proximaVez(jogo) {
+    var n = estado.times.length;
+    for (var k = 1; k <= n; k++) {
+      var i = (jogo.vez + k + n) % n;
+      if (jogo.escolhas[i] === null) return i;
+    }
+    return -1;
+  }
+
+  function definirModo(jogo, modo, novo) {
+    if (!jogo.id) jogo.id = idNovo();
+    jogo.modo = modo;
+    garantirEscolhas(jogo);
+    if (modo === "celular") {
+      // Sala já aberta (por exemplo, em "Jogar de novo"): mantém o código e os celulares conectados.
+      if (host.peer && !host.peer.destroyed && host.codigo) jogo.sala = host.codigo;
+      if (!jogo.sala) jogo.sala = codigoNovo();
+      if (novo) jogo.saguao = true;
+      if (!jogo.revelada) jogo.vez = -1;
+    } else {
+      jogo.saguao = false;
+      fecharSala();
+      if (!jogo.revelada && jogo.vez === -1) jogo.vez = primeiraSemEscolha(jogo);
+    }
+  }
+
+  // Escolha feita no telão (pelo time da vez). Nada se revela sozinho: só o botão Revelar resposta revela.
+  function escolher(j) {
+    var jogo = estado.jogo;
+    if (jogo.revelada || jogo.vez < 0) return;
+    jogo.escolhas[jogo.vez] = j;
+    jogo.ultimo = jogo.vez;
+    jogo.vez = jogo.modo === "celular" ? -1 : proximaVez(jogo);
+    salvar(); desenharTelao();
+  }
+
+  // Revela a certa e soma os pontos sozinho: 1 por acerto, erro não tira.
+  // Se nenhum time escolheu a certa, o ponto da rodada fica com o duende (não sai de nenhum time).
+  function revelar() {
+    var jogo = estado.jogo;
+    if (jogo.revelada) return;
+    var certa = estado.perguntas[jogo.atual].certa;
+    jogo.revelada = true;
+    jogo.reveladaEm = Date.now();
+    jogo.vez = -1;
+    jogo.acertos = [];
+    jogo.escolhas.forEach(function (e, i) { if (e === certa) jogo.acertos.push(i); });
+    jogo.acertos.forEach(function (i) { jogo.placar[i] += 1; });
+    var ninguem = jogo.acertos.length === 0;
+    if (ninguem) jogo.roubados = (jogo.roubados || 0) + 1;
+    salvar(); desenharTelao();
+    if (ninguem) mostrarRoubo();
+    // Os celulares só recebem o certo/errado depois que o telão mostrou.
+    setTimeout(enviarEstadoATodos, ESPERA_RESULTADO + 100);
+  }
+
+  function telaoVisivel() { return !el("telao").classList.contains("oculto"); }
+
   function desenharTelao() {
     var jogo = estado.jogo;
     if (jogo.fim) { desenharFinal(); return; }
+    garantirEscolhas(jogo);
     mostrar("telao");
+    var celular = jogo.modo === "celular";
     var p = estado.perguntas[jogo.atual];
     el("contador").textContent = "Pergunta " + (jogo.atual + 1) + " de " + estado.perguntas.length;
     el("pergunta-telao").textContent = p.texto;
+    var verbo = celular ? "respondeu" : "escolheu";
 
-    // A resposta certa só ganha destaque depois de revelada.
+    // Faixa de status: de quem é a vez (nome em destaque), quem acabou de escolher, ou que já dá para revelar.
+    var vez = el("vez-telao");
+    vez.textContent = "";
+    vez.classList.toggle("oculto", jogo.revelada);
+    if (!jogo.revelada) {
+      if (jogo.ultimo !== null && jogo.ultimo !== undefined && jogo.escolhas[jogo.ultimo] !== null) {
+        vez.appendChild(criar("span", estado.times[jogo.ultimo] + " já " + verbo + ".", "ja"));
+      }
+      if (jogo.vez >= 0) {
+        vez.appendChild(document.createTextNode("Vez de"));
+        vez.appendChild(criar("strong", estado.times[jogo.vez]));
+        vez.appendChild(document.createTextNode((jogo.escolhas[jogo.vez] === null ? "escolher a alternativa" : "trocar a escolha") + (celular ? " aqui no telão" : "")));
+      } else if (primeiraSemEscolha(jogo) === -1) {
+        vez.appendChild(document.createTextNode("Todos os times " + (celular ? "responderam" : "escolheram") + ". Aperte Revelar resposta."));
+      } else {
+        vez.appendChild(document.createTextNode("Respondam pelo celular. Sala"));
+        vez.appendChild(criar("strong", jogo.sala));
+      }
+    }
+
+    // A resposta certa só ganha destaque depois de revelada. Clicável só quando há um time da vez no telão.
     var box = el("alternativas-telao");
     box.textContent = "";
+    var clicavel = !jogo.revelada && jogo.vez >= 0;
     p.alternativas.forEach(function (a, j) {
-      var classe = "alternativa";
-      if (jogo.revelada) classe += j === p.certa ? " certa" : " apagada";
-      var d = criar("div", null, classe);
-      var l = criar("span", LETRAS[j], "letra");
-      d.appendChild(l);
+      var d;
+      if (jogo.revelada) {
+        d = criar("div", null, "alternativa " + (j === p.certa ? "certa" : "apagada"));
+      } else if (clicavel) {
+        d = criar("button", null, "alternativa");
+        d.type = "button";
+        d.setAttribute("aria-label", LETRAS[j] + ") " + a + ". Escolha de " + estado.times[jogo.vez]);
+        d.addEventListener("click", function () { escolher(j); });
+      } else {
+        d = criar("div", null, "alternativa");
+      }
+      d.appendChild(criar("span", LETRAS[j], "letra"));
       d.appendChild(criar("span", a));
       if (jogo.revelada && j === p.certa) {
         var selo = criar("span", null, "selo-certa");
@@ -836,54 +1151,560 @@
     var ctl = el("controle");
     ctl.textContent = "";
     if (!jogo.revelada) {
-      var bRevelar = criar("button", null, "btn-ouro btn-grande");
-      bRevelar.type = "button";
-      bRevelar.appendChild(icone("i-olho"));
-      bRevelar.appendChild(document.createTextNode("Revelar resposta"));
-      bRevelar.addEventListener("click", function () {
-        jogo.revelada = true;
-        jogo.acertos = [];
-        salvar(); desenharTelao();
-      });
-      ctl.appendChild(bRevelar);
-      bRevelar.focus();
-    } else {
-      ctl.appendChild(criar("span", "Quem acertou?", "rotulo-c"));
+      // Times: quem já escolheu aparece sem a letra. Clicar num time passa a vez a ele no telão
+      // (para escolher, trocar, ou responder por um time cujo celular falhou).
+      ctl.appendChild(criar("span", "Times:", "rotulo-c"));
       estado.times.forEach(function (nome, i) {
-        var b = criar("button", null, "time");
+        var ja = jogo.escolhas[i] !== null;
+        var b = criar("button", null, "time" + (ja ? " escolheu" : ""));
         b.type = "button";
-        b.setAttribute("aria-pressed", jogo.acertos.indexOf(i) >= 0 ? "true" : "false");
+        b.setAttribute("aria-pressed", i === jogo.vez ? "true" : "false");
+        b.title = celular ? "Escolher por este time aqui no telão (se o celular dele falhar)" : (ja ? "Passa a vez a este time para trocar a escolha" : "Passa a vez a este time");
         b.appendChild(icone("i-check"));
-        b.appendChild(document.createTextNode(nome));
+        b.appendChild(document.createTextNode(ja ? nome + " já " + verbo : nome));
         b.addEventListener("click", function () {
-          var k = jogo.acertos.indexOf(i);
-          if (k >= 0) jogo.acertos.splice(k, 1); else jogo.acertos.push(i);
+          jogo.vez = (celular && jogo.vez === i) ? -1 : i;
+          jogo.ultimo = null;
           salvar(); desenharTelao();
           var mesmo = el("controle").querySelectorAll("button.time")[i];
           if (mesmo) mesmo.focus();
         });
         ctl.appendChild(b);
       });
+      var bRevelar = criar("button", null, "btn-ouro btn-grande empurra");
+      bRevelar.type = "button";
+      bRevelar.title = "Mostra a certa agora. Time que não escolheu fica sem ponto nesta pergunta.";
+      bRevelar.appendChild(icone("i-olho"));
+      bRevelar.appendChild(document.createTextNode("Revelar resposta"));
+      bRevelar.addEventListener("click", revelar);
+      ctl.appendChild(bRevelar);
+    } else {
+      var lista = criar("ul", null, "escolhas");
+      lista.setAttribute("aria-label", "O que cada time escolheu");
+      estado.times.forEach(function (nome, i) {
+        var e = jogo.escolhas[i];
+        var acertou = e === p.certa;
+        var li = criar("li", null, acertou ? "acertou" : "");
+        if (acertou) li.appendChild(icone("i-check"));
+        li.appendChild(document.createTextNode(e === null ? nome + " não escolheu" : nome + " escolheu " + LETRAS[e]));
+        if (acertou) li.appendChild(criar("strong", "+1"));
+        lista.appendChild(li);
+      });
+      if (!jogo.acertos.length) {
+        var li2 = criar("li", "Ninguém acertou: ponto pro duende", "duende-ponto");
+        lista.appendChild(li2);
+      }
+      ctl.appendChild(lista);
       var ultima = jogo.atual === estado.perguntas.length - 1;
       var bProx = criar("button", null, "btn-ouro btn-grande empurra");
       bProx.type = "button";
-      bProx.appendChild(document.createTextNode(ultima ? "Marcar pontos e ver o campeão" : "Marcar pontos e próxima"));
+      bProx.appendChild(document.createTextNode(ultima ? "Ver o campeão" : "Próxima pergunta"));
       bProx.appendChild(icone("i-seta"));
       bProx.addEventListener("click", function () {
-        // Cada acerto vale 1 ponto. Erro não tira ponto.
-        // Se ninguém acertou, o ponto da rodada fica com o duende (não sai de nenhum time).
-        var ninguem = jogo.acertos.length === 0;
-        if (ninguem) jogo.roubados = (jogo.roubados || 0) + 1;
-        jogo.acertos.forEach(function (i) { jogo.placar[i] += 1; });
         jogo.acertos = [];
         jogo.revelada = false;
+        jogo.reveladaEm = null;
+        jogo.escolhas = estado.times.map(function () { return null; });
+        jogo.vez = celular ? -1 : 0;
+        jogo.ultimo = null;
         if (ultima) jogo.fim = true; else jogo.atual += 1;
         salvar(); desenharTelao();
-        if (ninguem) mostrarRoubo();
       });
       ctl.appendChild(bProx);
+      bProx.focus();
     }
     desenharPlacar();
+    atualizarSalaUI();
+    enviarEstadoATodos();
+  }
+
+  /* ---------------- Sala do telão (modo celular) ---------------- */
+  var host = { peer: null, codigo: null, conns: [], status: "fechada", erro: "", tentativas: 0, qrDe: null };
+
+  function conexoesAtivas() { return host.conns.filter(function (c) { return c.conn.open; }); }
+
+  function mostrarQr() {
+    el("qr-sala").classList.remove("oculto");
+    atualizarSalaUI();
+    el("btn-qr-ok").focus();
+  }
+  function esconderQr() { el("qr-sala").classList.add("oculto"); }
+
+  function abrirSala() {
+    mostrarQr();
+    if (host.peer && !host.peer.destroyed && host.codigo === estado.jogo.sala) return;
+    conectarHost();
+  }
+
+  function fecharPeerHost() {
+    var p = host.peer;
+    host.peer = null;
+    host.conns = [];
+    if (p) { try { p.destroy(); } catch (e) { /* já fechado */ } }
+  }
+
+  function fecharSala() {
+    if (!host.peer) return;
+    host.conns.forEach(function (c) { enviar(c, { t: "estado", fase: "conduzido" }); });
+    var p = host.peer;
+    host.peer = null; host.conns = []; host.codigo = null; host.status = "fechada";
+    setTimeout(function () { try { p.destroy(); } catch (e) { /* já fechado */ } }, 400);
+    atualizarSalaUI();
+  }
+
+  function conectarHost() {
+    host.status = "abrindo"; host.erro = ""; atualizarSalaUI();
+    carregarPeer().then(function () {
+      var jogo = estado.jogo;
+      if (!jogo || jogo.modo !== "celular") return;
+      fecharPeerHost();
+      var codigo = jogo.sala;
+      host.codigo = codigo;
+      var peer = new Peer(PREFIXO + codigo, { debug: 0 });
+      host.peer = peer;
+      peer.on("open", function () {
+        if (host.peer !== peer) return;
+        host.status = "aberta"; host.tentativas = 0; atualizarSalaUI();
+      });
+      peer.on("connection", function (conn) { if (host.peer === peer) receberConexao(conn); });
+      peer.on("disconnected", function () {
+        // Caiu só o servidor de sinalização: os celulares já conectados continuam. Tenta voltar.
+        if (host.peer !== peer || peer.destroyed) return;
+        host.status = "abrindo"; atualizarSalaUI();
+        setTimeout(function () { if (host.peer === peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) { /* tenta no próximo ciclo */ } } }, 1500);
+      });
+      peer.on("error", function (err) {
+        if (host.peer !== peer) return;
+        var tipo = err && err.type;
+        if (tipo === "peer-unavailable") return;
+        if (tipo === "unavailable-id") {
+          // O código ainda está preso no servidor (a página foi recarregada há pouco). Tenta de novo e, depois de 5 vezes, troca o código.
+          host.tentativas++;
+          if (host.tentativas > 5) { estado.jogo.sala = codigoNovo(); host.tentativas = 0; salvar(); }
+          fecharPeerHost();
+          host.status = "abrindo"; atualizarSalaUI();
+          setTimeout(conectarHost, 3000);
+          return;
+        }
+        host.status = "erro"; host.erro = tipo || "desconhecido"; atualizarSalaUI();
+        setTimeout(function () {
+          if (host.peer === peer && (peer.destroyed || peer.disconnected) && estado.jogo && estado.jogo.modo === "celular") conectarHost();
+        }, 5000);
+      });
+    }).catch(function (e) {
+      host.status = "erro"; host.erro = e && e.message === "webrtc" ? "webrtc" : "biblioteca"; atualizarSalaUI();
+    });
+  }
+
+  function receberConexao(conn) {
+    var c = { conn: conn, time: null, oi: false, visto: Date.now() };
+    host.conns.push(c);
+    // A primeira mensagem do celular pode se perder no instante em que a conexão abre.
+    // Por isso o telão avisa, em todo sinal, se já recebeu o "oi" e qual time conhece; se não bater, o celular repete.
+    conn.on("open", function () { enviar(c, sinal(c)); });
+    conn.on("data", function (m) { c.visto = Date.now(); tratarMsgHost(c, m); });
+    var sair = function () {
+      host.conns = host.conns.filter(function (x) { return x !== c; });
+      atualizarSalaUI();
+    };
+    conn.on("close", sair);
+    conn.on("error", sair);
+  }
+
+  function timeValido(i, nome) {
+    if (typeof i !== "number" || i < 0 || i >= estado.times.length || i !== Math.floor(i)) return null;
+    if (nome !== undefined && nome !== estado.times[i]) return null;
+    return i;
+  }
+
+  function tratarMsgHost(c, m) {
+    if (!m || typeof m !== "object") return;
+    var jogo = estado.jogo;
+    if (!jogo || jogo.modo !== "celular") { enviar(c, { t: "estado", fase: "conduzido" }); return; }
+    if (m.t === "oi") {
+      c.oi = true;
+      c.time = timeValido(m.time, m.timeNome);
+      if (m.pendente && typeof m.pendente === "object") aplicarResposta(c, m.pendente);
+      enviar(c, estadoPara(c));
+      atualizarSalaUI();
+    } else if (m.t === "time") {
+      c.time = timeValido(m.i, m.nome);
+      enviar(c, estadoPara(c));
+      atualizarSalaUI();
+    } else if (m.t === "resposta") {
+      aplicarResposta(c, m);
+    }
+  }
+
+  // Resposta vinda do celular. Vale só para a pergunta atual, antes do Revelar. A última resposta do time vale.
+  function aplicarResposta(c, m) {
+    var jogo = estado.jogo;
+    var t = timeValido(m.time, m.timeNome);
+    var alt = m.alt;
+    var valida = t !== null && typeof alt === "number" && alt >= 0 && alt <= 3 && alt === Math.floor(alt);
+    if (!valida || m.jogoId !== jogo.id || m.n !== jogo.atual || jogo.saguao || jogo.fim || jogo.revelada) {
+      enviar(c, estadoPara(c));
+      return;
+    }
+    c.time = t;
+    jogo.escolhas[t] = alt;
+    jogo.ultimo = t;
+    if (jogo.vez === t) jogo.vez = -1;
+    salvar();
+    enviar(c, { t: "ok", jogoId: jogo.id, n: jogo.atual, time: t });
+    if (telaoVisivel()) desenharTelao(); else enviarEstadoATodos();
+  }
+
+  function faseAtual() {
+    var jogo = estado.jogo;
+    if (!jogo || jogo.modo !== "celular") return "conduzido";
+    if (jogo.fim) return "fim";
+    if (!telaoVisivel()) return "pausa";
+    if (jogo.saguao) return "saguao";
+    if (jogo.revelada) return Date.now() - (jogo.reveladaEm || 0) >= ESPERA_RESULTADO ? "revelada" : "revelando";
+    return "pergunta";
+  }
+
+  // O que cada celular recebe. A certa nunca sai antes da revelação no telão.
+  function estadoPara(c) {
+    var jogo = estado.jogo, fase = faseAtual();
+    var m = { t: "estado", fase: fase, times: estado.times.slice(), jogoId: jogo ? jogo.id : null, oi: c.oi, seuTime: c.time };
+    if (fase === "pergunta" || fase === "revelando" || fase === "revelada") {
+      var p = estado.perguntas[jogo.atual];
+      m.n = jogo.atual;
+      m.total = estado.perguntas.length;
+      m.texto = p.texto;
+      m.alternativas = p.alternativas.slice();
+      m.respondeu = c.time !== null && jogo.escolhas[c.time] !== null;
+      if (fase === "revelada" && c.time !== null) {
+        var e = jogo.escolhas[c.time];
+        m.resultado = e === null ? "sem" : (e === p.certa ? "acertou" : "errou");
+        m.certa = p.certa;
+        m.escolha = e;
+      }
+    }
+    if (fase === "fim" && c.time !== null) m.pontos = jogo.placar[c.time];
+    return m;
+  }
+
+  function sinal(c) { return { t: "ping", oi: c.oi, seuTime: c.time }; }
+
+  function enviar(c, m) {
+    try { if (c.conn.open) c.conn.send(m); } catch (e) { /* conexão caiu: o celular reconecta sozinho */ }
+  }
+
+  function enviarEstadoATodos() {
+    if (!host.peer) return;
+    host.conns.forEach(function (c) { enviar(c, estadoPara(c)); });
+    atualizarSalaUI();
+  }
+
+  // Sinal de vida a cada 4 s: o celular percebe a queda e reconecta; conexões mudas há 20 s saem da contagem.
+  setInterval(function () {
+    if (!host.peer) return;
+    var agora = Date.now();
+    host.conns = host.conns.filter(function (c) {
+      if (agora - c.visto > 20000) { try { c.conn.close(); } catch (e) { /* já fechada */ } return false; }
+      return true;
+    });
+    host.conns.forEach(function (c) { enviar(c, sinal(c)); });
+    atualizarSalaUI();
+  }, 4000);
+
+  function atualizarSalaUI() {
+    var jogo = estado.jogo;
+    var celular = !!(jogo && jogo.modo === "celular" && !jogo.fim);
+    var b = el("btn-sala");
+    b.classList.toggle("oculto", !celular);
+    if (!celular) { esconderQr(); return; }
+    var ativas = conexoesAtivas();
+    b.classList.toggle("abrindo", host.status === "abrindo");
+    b.classList.toggle("erro", host.status === "erro");
+    el("btn-sala-texto").textContent = host.status === "erro" ? "Sala sem conexão" : "Sala " + jogo.sala + " · " + plural(ativas.length, "celular", "celulares");
+
+    el("qr-codigo").textContent = jogo.sala;
+    var link = linkSala(jogo.sala);
+    el("qr-link").textContent = link;
+    if (host.qrDe !== link) {
+      host.qrDe = link;
+      carregarQr().then(function () {
+        var q = qrcode(0, "M");
+        q.addData(link);
+        q.make();
+        el("qr-imagem").innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+      }).catch(function () {
+        host.qrDe = null;
+        el("qr-imagem").textContent = "Não deu para desenhar o QR code. Use o código da sala.";
+      });
+    }
+    var ul = el("qr-times");
+    ul.textContent = "";
+    estado.times.forEach(function (nome, i) {
+      var n = ativas.filter(function (c) { return c.time === i; }).length;
+      ul.appendChild(criar("li", nome + (n ? " · " + plural(n, "celular", "celulares") : " · aguardando"), n ? "on" : ""));
+    });
+    var st = el("qr-status");
+    st.classList.toggle("erro", host.status === "erro");
+    if (host.status === "aberta") st.textContent = "Sala aberta. Os times podem entrar.";
+    else if (host.status === "abrindo") st.textContent = "Abrindo a sala na internet...";
+    else if (host.status === "erro") {
+      var motivo = host.erro === "webrtc" ? "Este navegador não tem a conexão direta que o modo celular usa."
+        : host.erro === "biblioteca" ? "Não deu para carregar a parte do modo celular."
+        : "A conexão com a internet falhou.";
+      st.textContent = motivo + " Tentando de novo. Se não voltar, clique em Continuar sem celulares: o placar continua.";
+    } else st.textContent = "";
+    el("btn-qr-ok").textContent = jogo.saguao ? "Começar a primeira pergunta" : "Voltar ao jogo";
+  }
+
+  el("btn-sala").addEventListener("click", function () {
+    if (host.status === "erro" || !host.peer) conectarHost();
+    mostrarQr();
+  });
+  el("btn-qr-ok").addEventListener("click", function () {
+    estado.jogo.saguao = false;
+    salvar();
+    esconderQr();
+    desenharTelao();
+  });
+  el("btn-qr-conduzir").addEventListener("click", function () {
+    estado.modo = "conduzido";
+    definirModo(estado.jogo, "conduzido", false);
+    salvar(); desenharModo();
+    esconderQr();
+    desenharTelao();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape" || el("qr-sala").classList.contains("oculto") || estado.jogo.saguao) return;
+    esconderQr();
+  });
+
+  /* ---------------- Celular do time ---------------- */
+  var CHAVE_CEL = "hhq-jogador";
+  var cel = { codigo: null, peer: null, conn: null, est: null, dados: null, ultimoMsg: 0, tentativa: 0, timerRetry: null, problema: "", trocando: false, perguntaVista: null };
+
+  function gravarCel() { try { localStorage.setItem(CHAVE_CEL, JSON.stringify(cel.dados)); } catch (e) { /* sem espaço: segue em memória */ } }
+
+  function iniciarCelular(codigo) {
+    document.title = "Ho Ho Quem? · sala " + codigo;
+    mostrar("jogador");
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(CHAVE_CEL)); } catch (e) { d = null; }
+    if (!d || d.sala !== codigo) d = { sala: codigo, cliente: idNovo(), time: null, timeNome: null, pendente: null };
+    cel.dados = d; gravarCel();
+    cel.codigo = codigo;
+    desenharCel();
+    carregarPeer().then(conectarCel, function (e) {
+      cel.problema = e && e.message === "webrtc" ? "Este navegador não consegue entrar na sala. Tente outro navegador do celular." : "Não deu para carregar o jogo. Confira a internet e toque em Tentar de novo.";
+      celStatus("erro", "Sem conexão");
+      desenharCel();
+    });
+    setInterval(function () { vigiarCel(false); }, 3000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) vigiarCel(true); });
+  }
+
+  function celStatus(tipo, texto) {
+    var s = el("cel-status");
+    s.className = "cel-status" + (tipo === "ok" ? "" : " " + tipo);
+    s.textContent = texto;
+  }
+
+  function limparPeerCel() {
+    clearTimeout(cel.timerRetry); cel.timerRetry = null;
+    var p = cel.peer;
+    cel.peer = null; cel.conn = null;
+    if (p) { try { p.destroy(); } catch (e) { /* já fechado */ } }
+  }
+
+  function agendarReconexao() {
+    if (cel.timerRetry) return;
+    var espera = Math.min(1000 * Math.pow(2, cel.tentativa), 10000);
+    celStatus("abrindo", cel.dados.pendente ? "Reconectando · sua resposta está guardada" : "Reconectando");
+    cel.timerRetry = setTimeout(function () { cel.timerRetry = null; conectarCel(); }, espera);
+  }
+
+  function conectarCel() {
+    limparPeerCel();
+    cel.tentativa++;
+    cel.ultimoMsg = Date.now();
+    if (!cel.est) celStatus("abrindo", "Conectando à sala " + cel.codigo);
+    var peer = new Peer({ debug: 0 });
+    cel.peer = peer;
+    peer.on("open", function () {
+      if (cel.peer !== peer) return;
+      var conn = peer.connect(PREFIXO + cel.codigo, { serialization: "json" });
+      cel.conn = conn;
+      conn.on("open", function () {
+        if (cel.conn !== conn) return;
+        cel.tentativa = 0;
+        cel.ultimoMsg = Date.now();
+        conn.send(oiCel());
+      });
+      conn.on("data", function (m) { if (cel.conn === conn) receberCel(m); });
+      conn.on("close", function () { if (cel.conn === conn) agendarReconexao(); });
+      conn.on("error", function () { if (cel.conn === conn) agendarReconexao(); });
+    });
+    peer.on("error", function (err) {
+      if (cel.peer !== peer) return;
+      if (err && err.type === "peer-unavailable") {
+        cel.problema = "Não achei a sala " + cel.codigo + ". Confira o código no telão. Continuo tentando.";
+        desenharCel();
+      }
+      agendarReconexao();
+    });
+  }
+
+  // Sem notícia do telão há 12 s (ou 6 s ao voltar para a tela): reconecta. A resposta fica guardada no aparelho.
+  function vigiarCel(voltou) {
+    if (!cel.peer && !cel.timerRetry) return;
+    if (cel.conn && cel.conn.open) { try { cel.conn.send({ t: "ping" }); } catch (e) { /* reconecta abaixo */ } }
+    if (cel.timerRetry) return;
+    if (Date.now() - cel.ultimoMsg > (voltou ? 6000 : 12000)) agendarReconexao();
+  }
+
+  function oiCel() {
+    return { t: "oi", cliente: cel.dados.cliente, time: cel.dados.time, timeNome: cel.dados.timeNome, pendente: cel.dados.pendente };
+  }
+  // O telão diz se recebeu o "oi" e qual time conhece. Se não bater, repete (com a resposta guardada, se houver).
+  function conferirTelao(m) {
+    if (m.oi === false) { enviarCel(oiCel()); return true; }
+    var d = cel.dados;
+    if (m.oi === true && d.time !== null && m.seuTime !== d.time && m.fase !== "conduzido") { enviarCel({ t: "time", i: d.time, nome: d.timeNome }); return true; }
+    return false;
+  }
+
+  function receberCel(m) {
+    cel.ultimoMsg = Date.now();
+    if (!m || typeof m !== "object") return;
+    if (m.t === "ping") { conferirTelao(m); if (cel.est) celStatus("ok", "Conectado · sala " + cel.codigo); return; }
+    if (m.t === "ok") {
+      var pe = cel.dados.pendente;
+      if (pe && pe.jogoId === m.jogoId && pe.n === m.n) { cel.dados.pendente = null; gravarCel(); }
+      desenharCel();
+      return;
+    }
+    if (m.t !== "estado") return;
+    if (m.fase !== "conduzido") conferirTelao(m);
+    cel.est = m;
+    cel.problema = "";
+    celStatus("ok", "Conectado · sala " + cel.codigo);
+    var d = cel.dados;
+    // Time apagado ou renomeado pelo organizador: escolhe de novo.
+    if (d.time !== null && (!m.times || m.times[d.time] !== d.timeNome)) { d.time = null; d.timeNome = null; }
+    // Resposta guardada de outra pergunta não vale mais.
+    if (d.pendente && (d.pendente.jogoId !== m.jogoId || d.pendente.n !== m.n || m.fase !== "pergunta")) d.pendente = null;
+    var chave = m.jogoId + ":" + m.n;
+    if (cel.perguntaVista !== chave) { cel.perguntaVista = chave; cel.trocando = false; }
+    gravarCel();
+    desenharCel();
+  }
+
+  function enviarCel(m) {
+    try { if (cel.conn && cel.conn.open) { cel.conn.send(m); return true; } } catch (e) { /* reconecta */ }
+    return false;
+  }
+
+  function escolherTimeCel(i) {
+    var nome = cel.est.times[i];
+    cel.dados.time = i; cel.dados.timeNome = nome; gravarCel();
+    enviarCel({ t: "time", i: i, nome: nome });
+    desenharCel();
+  }
+
+  function responderCel(j) {
+    var m = cel.est;
+    var r = { t: "resposta", jogoId: m.jogoId, n: m.n, time: cel.dados.time, timeNome: cel.dados.timeNome, alt: j };
+    cel.dados.pendente = r; gravarCel();
+    cel.trocando = false;
+    if (!enviarCel(r)) agendarReconexao();
+    desenharCel();
+  }
+
+  function caixaCel(titulo, texto, ok) {
+    var box = el("cel-caixa");
+    box.className = "cel-caixa" + (ok ? " ok" : "");
+    box.textContent = "";
+    if (titulo) box.appendChild(criar("p", titulo, "cel-grande"));
+    if (texto) box.appendChild(criar("p", texto, "cel-texto"));
+    return box;
+  }
+
+  function desenharCel() {
+    var m = cel.est, d = cel.dados;
+    var barra = el("cel-time");
+    barra.textContent = "";
+    var temTime = m && d.time !== null && m.fase !== "conduzido";
+    barra.classList.toggle("oculto", !temTime);
+    if (temTime) {
+      var s = criar("span", "Seu time: ");
+      s.appendChild(criar("strong", d.timeNome));
+      barra.appendChild(s);
+      var bt = criar("button", "Trocar de time", "btn-texto");
+      bt.type = "button";
+      bt.addEventListener("click", function () { d.time = null; d.timeNome = null; gravarCel(); enviarCel({ t: "time", i: null }); desenharCel(); });
+      barra.appendChild(bt);
+    }
+
+    var box;
+    if (!m) {
+      box = caixaCel(cel.problema ? "Ops" : "Conectando...", cel.problema || "Entrando na sala " + cel.codigo + ".");
+      if (cel.problema) {
+        var bTenta = criar("button", "Tentar de novo", "btn-vermelho");
+        bTenta.type = "button";
+        bTenta.style.marginTop = "14px";
+        bTenta.addEventListener("click", function () { location.reload(); });
+        box.appendChild(bTenta);
+      }
+      return;
+    }
+    if (m.fase === "conduzido") { caixaCel("O organizador está conduzindo pelo telão", "Nesta partida os times respondem em voz alta. Pode guardar o celular."); return; }
+    if (d.time === null) {
+      box = caixaCel(null, null);
+      box.appendChild(criar("h2", "Qual é o seu time?"));
+      var lista = criar("div", null, "cel-lista");
+      m.times.forEach(function (nome, i) {
+        var b = criar("button", nome);
+        b.type = "button";
+        b.addEventListener("click", function () { escolherTimeCel(i); });
+        lista.appendChild(b);
+      });
+      box.appendChild(lista);
+      return;
+    }
+    if (m.fase === "pausa") { caixaCel("Jogo pausado", "Aguarde o organizador voltar ao telão."); return; }
+    if (m.fase === "saguao") { caixaCel("Tudo certo!", "Aguarde a primeira pergunta aparecer no telão."); return; }
+    if (m.fase === "fim") { caixaCel("Fim de jogo!", "O time campeão está no telão." + (typeof m.pontos === "number" ? " Seu time fez " + plural(m.pontos, "ponto", "pontos") + "." : "")); return; }
+    if (m.fase === "revelando") { caixaCel("Olhe o telão!", "A resposta certa está aparecendo lá."); return; }
+    if (m.fase === "revelada") {
+      var certa = LETRAS[m.certa] + ") " + m.alternativas[m.certa];
+      if (m.resultado === "acertou") caixaCel("Acertou! +1", "A certa era " + certa + ". Aguarde a próxima pergunta.", true);
+      else if (m.resultado === "errou") caixaCel("Não foi dessa vez", "A certa era " + certa + ". Aguarde a próxima pergunta.");
+      else caixaCel("Seu time não respondeu", "A certa era " + certa + ". Aguarde a próxima pergunta.");
+      return;
+    }
+    // fase pergunta
+    var enviando = d.pendente && d.pendente.jogoId === m.jogoId && d.pendente.n === m.n;
+    if ((m.respondeu || enviando) && !cel.trocando) {
+      // Nunca diz se acertou: o certo/errado aparece primeiro no telão.
+      box = caixaCel(enviando ? "Enviando resposta..." : "Resposta enviada", enviando ? "Ela fica guardada no celular até chegar ao telão." : "Agora é só esperar o organizador revelar a resposta no telão.", !enviando);
+      var bTroca = criar("button", "Trocar resposta", "btn-texto");
+      bTroca.type = "button";
+      bTroca.addEventListener("click", function () { cel.trocando = true; desenharCel(); });
+      box.appendChild(bTroca);
+      return;
+    }
+    box = caixaCel(null, null);
+    box.appendChild(criar("p", "Pergunta " + (m.n + 1) + " de " + m.total, "cel-num"));
+    box.appendChild(criar("h2", m.texto));
+    var alts = criar("div", null, "cel-lista");
+    m.alternativas.forEach(function (a, j) {
+      var b = criar("button", null);
+      b.type = "button";
+      b.appendChild(criar("span", LETRAS[j], "letra"));
+      b.appendChild(criar("span", a));
+      b.addEventListener("click", function () { responderCel(j); });
+      alts.appendChild(b);
+    });
+    box.appendChild(alts);
   }
 
   function desenharFinal() {
@@ -918,10 +1739,12 @@
     el("final-duende-texto").textContent = "O duende ranzinza ficou com " + plural(roubados, "ponto", "pontos") + ". Ano que vem ele tenta de novo.";
     // Reinicia a animação de entrada do nome do campeão.
     var c = el("final-campeao"); c.classList.remove("entra"); void c.offsetWidth; c.classList.add("entra");
+    enviarEstadoATodos();
   }
 
   el("btn-sair").addEventListener("click", function () {
     mostrar("organizador");
+    enviarEstadoATodos();
     el("aviso-comecar").textContent = "Jogo pausado na pergunta " + (estado.jogo.atual + 1) + ". Clique em Começar no telão para continuar. Se mudar times ou perguntas, o jogo recomeça.";
   });
   el("btn-final-voltar").addEventListener("click", function () { mostrar("organizador"); });
@@ -931,10 +1754,15 @@
   });
 
   /* ---------------- Início ---------------- */
+  // Link com ?sala=CODIGO abre a tela do celular do time; sem ele, a tela do organizador.
+  var codigoNoLink = limparCodigo(new URLSearchParams(location.search).get("sala") || "");
   montarCamposAlternativas(null, -1);
   desenharTimes();
   desenharPerguntas();
-  if (estado.jogo && !estado.jogo.fim && estado.times.length >= 2 && estado.perguntas[estado.jogo.atual]) {
+  desenharModo();
+  if (codigoNoLink) {
+    iniciarCelular(codigoNoLink);
+  } else if (estado.jogo && !estado.jogo.fim && estado.times.length >= 2 && estado.perguntas[estado.jogo.atual]) {
     el("aviso-comecar").textContent = "Tem um jogo pausado na pergunta " + (estado.jogo.atual + 1) + ". Clique em Começar no telão para continuar.";
   }
 })();
