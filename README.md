@@ -1,4 +1,4 @@
-# Quiz de Natal da família
+# Ho Ho Quem? · o quiz de Natal da família
 
 Um quiz para a família jogar junta na ceia: as perguntas aparecem no telão, os times respondem e, no fim, o telão revela o time campeão.
 
