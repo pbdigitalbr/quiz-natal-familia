@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Natal da família</title>
+<style>
+  :root {
+    --fundo: #14261d;
+    --fundo-2: #1d3528;
+    --cartao: #f7f1e6;
+    --texto: #f7f1e6;
+    --texto-escuro: #1f1a17;
+    --vinho: #8c1c2b;
+    --vinho-claro: #b3263a;
+    --ouro: #e0b44c;
+    --verde-certo: #2f8f55;
+    --cinza: #9fb3a7;
+    --raio: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, var(--fundo-2), var(--fundo) 60%);
+    color: var(--texto);
+  }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 10px;
+    padding: .7em 1.2em; background: var(--vinho); color: #fff; font-weight: 600;
+  }
+  button:hover { background: var(--vinho-claro); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+  button.secundario { background: transparent; color: var(--texto); border: 1px solid var(--cinza); }
+  button.secundario:hover { background: rgba(255,255,255,.08); }
+  button.pequeno { padding: .4em .8em; font-size: .9rem; }
+  input[type=text] {
+    font: inherit; width: 100%; padding: .6em .8em; border-radius: 8px;
+    border: 1px solid #c9bfae; background: #fff; color: var(--texto-escuro);
+  }
+  .oculto { display: none !important; }
+
+  /* Tela do organizador */
+  #organizador { max-width: 900px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; }
+  h1 span { color: var(--ouro); }
+  .sub { color: var(--cinza); margin: 0 0 28px; }
+  .bloco { background: var(--cartao); color: var(--texto-escuro); border-radius: var(--raio); padding: 20px; margin-bottom: 20px; }
+  .bloco h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .ajuda { margin: 0 0 14px; color: #5b5149; font-size: .95rem; }
+  .linha { display: flex; gap: 10px; align-items: center; }
+  .linha > input { flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: #ece3d3; border-radius: 999px; padding: .35em .5em .35em .9em; display: flex; align-items: center; gap: 6px; }
+  .chip button { background: transparent; color: var(--vinho); padding: 0 .4em; font-size: 1.1rem; }
+  .form-pergunta label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: .95rem; }
+  .alt { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .alt input[type=radio] { width: 22px; height: 22px; accent-color: var(--verde-certo); }
+  .alt .letra { width: 28px; font-weight: 700; color: var(--vinho); }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .aviso { color: var(--ouro); font-weight: 600; margin: 10px 0 0; min-height: 1.2em; }
+  .bloco .aviso { color: var(--vinho); }
+  ol.lista { padding-left: 1.4em; margin: 0; }
+  ol.lista li { padding: 10px 0; border-bottom: 1px solid #e2d8c6; }
+  ol.lista li:last-child { border-bottom: 0; }
+  .lista .certa { color: var(--verde-certo); font-weight: 600; }
+  .lista .item-acoes { display: inline-flex; gap: 6px; margin-left: 8px; }
+  .lista .item-acoes button { background: transparent; color: var(--vinho); padding: .1em .4em; font-size: .85rem; text-decoration: underline; }
+  .rodape-org { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Telão */
+  #telao { min-height: 100vh; display: grid; grid-template-columns: 1fr 300px; }
+  .palco { padding: 4vh 4vw; display: flex; flex-direction: column; }
+  .contador { color: var(--ouro); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: clamp(1rem, 1.6vw, 1.4rem); }
+  .pergunta { font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.15; margin: 2vh 0 4vh; font-weight: 800; }
+  .alternativas { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; }
+  .alternativa {
+    background: rgba(247,241,230,.08); border: 2px solid rgba(247,241,230,.25); border-radius: var(--raio);
+    padding: 2.4vh 1.6vw; font-size: clamp(1.3rem, 2.4vw, 2.2rem); display: flex; gap: 1vw; align-items: center;
+    transition: background .3s, border-color .3s, opacity .3s;
+  }
+  .alternativa .letra { background: var(--vinho); color: #fff; border-radius: 10px; min-width: 2em; text-align: center; padding: .15em 0; font-weight: 800; }
+  .alternativa.certa { background: var(--verde-certo); border-color: #7fd6a0; }
+  .alternativa.apagada { opacity: .35; }
+  .controle { margin-top: auto; padding-top: 4vh; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .controle .rotulo { color: var(--cinza); margin-right: 4px; }
+  .controle button.time { background: transparent; border: 2px solid var(--cinza); color: var(--texto); }
+  .controle button.time[aria-pressed=true] { background: var(--verde-certo); border-color: var(--verde-certo); }
+  .placar { background: rgba(0,0,0,.25); padding: 4vh 24px; border-left: 1px solid rgba(255,255,255,.08); }
+  .placar h2 { margin: 0 0 18px; color: var(--ouro); font-size: 1.3rem; text-transform: uppercase; letter-spacing: .08em; }
+  .placar ul { list-style: none; margin: 0; padding: 0; }
+  .placar li { display: flex; justify-content: space-between; font-size: 1.5rem; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .placar li strong { color: var(--ouro); font-size: 1.8rem; }
+  .sair { position: fixed; top: 12px; right: 316px; opacity: .45; }
+  .sair:hover { opacity: 1; }
+
+  /* Campeão */
+  #final { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vh 4vw; }
+  #final .titulo { color: var(--ouro); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: clamp(1.2rem, 2vw, 1.8rem); }
+  #final .campeao { font-size: clamp(3rem, 9vw, 8rem); font-weight: 900; margin: 2vh 0; line-height: 1; }
+  #final .pontos { font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--cinza); margin-bottom: 4vh; }
+  #final table { border-collapse: collapse; font-size: clamp(1.1rem, 2vw, 1.6rem); margin-bottom: 4vh; }
+  #final td { padding: 8px 24px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  #final td:last-child { color: var(--ouro); font-weight: 700; text-align: right; }
+
+  @media (max-width: 800px) {
+    #telao { grid-template-columns: 1fr; }
+    .alternativas { grid-template-columns: 1fr; }
+    .sair { right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TELA DO ORGANIZADOR ============ -->
+<main id="organizador">
+  <h1>Quiz de Natal <span>da família</span></h1>
+  <p class="sub">Tela do organizador. Monte os times e as perguntas antes da ceia. A família só vê o telão.</p>
+
+  <section class="bloco" aria-labelledby="t-times">
+    <h2 id="t-times">1. Times</h2>
+    <p class="ajuda">Pelo menos 2 times. Família pequena: uma pessoa por time. Família grande: junte várias no mesmo time.</p>
+    <form id="form-time" class="linha">
+      <input type="text" id="nome-time" placeholder="Nome do time (ex.: Time do Panetone)" maxlength="40" aria-label="Nome do time">
+      <button type="submit">Adicionar time</button>
+    </form>
+    <div class="chips" id="lista-times"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">2. Perguntas</h2>
+    <p class="ajuda">Quatro alternativas por pergunta. Marque a bolinha da alternativa certa: ela só aparece no telão quando você revelar.</p>
+    <form id="form-pergunta" class="form-pergunta">
+      <label for="texto-pergunta">Pergunta</label>
+      <input type="text" id="texto-pergunta" placeholder="Ex.: Quem queimou o peru em 2019?" maxlength="160">
+      <label>Alternativas (marque a certa)</label>
+      <div id="alts"></div>
+      <div class="acoes">
+        <button type="submit" id="btn-salvar-pergunta">Salvar pergunta</button>
+        <button type="button" class="secundario oculto" id="btn-cancelar-edicao" style="color:#1f1a17">Cancelar edição</button>
+      </div>
+      <p class="aviso" id="aviso-pergunta" role="alert"></p>
+    </form>
+    <ol class="lista" id="lista-perguntas"></ol>
+  </section>
+
+  <div class="rodape-org">
+    <div class="acoes">
+      <button type="button" class="secundario" id="btn-exemplo">Carregar exemplo</button>
+      <button type="button" class="secundario" id="btn-limpar">Apagar tudo</button>
+    </div>
+    <div class="acoes">
+      <button type="button" id="btn-comecar">Começar no telão</button>
+    </div>
+  </div>
+  <p class="aviso" id="aviso-comecar" role="alert"></p>
+</main>
+
+<!-- ============ TELÃO ============ -->
+<div id="telao" class="oculto">
+  <section class="palco">
+    <div class="contador" id="contador"></div>
+    <div class="pergunta" id="pergunta-telao"></div>
+    <div class="alternativas" id="alternativas-telao"></div>
+    <div class="controle" id="controle"></div>
+  </section>
+  <aside class="placar" aria-label="Placar">
+    <h2>Placar</h2>
+    <ul id="placar"></ul>
+  </aside>
+  <button type="button" class="secundario pequeno sair" id="btn-sair" title="Volta para a tela do organizador. O placar fica guardado.">Pausar</button>
+</div>
+
+<!-- ============ CAMPEÃO ============ -->
+<section id="final" class="oculto" aria-live="polite">
+  <div class="titulo" id="final-titulo">Time campeão</div>
+  <div class="campeao" id="final-campeao"></div>
+  <div class="pontos" id="final-pontos"></div>
+  <table id="final-tabela"></table>
+  <div class="acoes">
+    <button type="button" class="secundario" id="btn-final-voltar">Voltar ao cadastro</button>
+    <button type="button" id="btn-final-novo">Jogar de novo</button>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  var CHAVE = "quiz-natal-familia-v1";
+  var LETRAS = ["A", "B", "C", "D"];
+
+  // Estado: só o que está no mapa de dados do PRD (perguntas, resposta certa, times, placar).
+  var estado = carregar() || novoEstado();
+  var editando = -1;
+
+  function novoEstado() {
+    return { times: [], perguntas: [], jogo: null };
+  }
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      if (!bruto) return null;
+      var e = JSON.parse(bruto);
+      if (!Array.isArray(e.times) || !Array.isArray(e.perguntas)) return null;
+      return e;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (err) { /* sem espaço: o jogo segue em memória */ }
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  // textContent sempre: o que o organizador digita nunca vira HTML.
+  function criar(tag, texto, classe) {
+    var n = document.createElement(tag);
+    if (texto !== undefined && texto !== null) n.textContent = texto;
+    if (classe) n.className = classe;
+    return n;
+  }
+
+  function mostrar(tela) {
+    el("organizador").classList.toggle("oculto", tela !== "organizador");
+    el("telao").classList.toggle("oculto", tela !== "telao");
+    el("final").classList.toggle("oculto", tela !== "final");
+  }
+
+  /* ---------------- Organizador ---------------- */
+
+  function montarCamposAlternativas(valores, certa) {
+    var box = el("alts");
+    box.textContent = "";
+    for (var i = 0; i < 4; i++) {
+      var linha = criar("div", null, "alt");
+      var radio = document.createElement("input");
+      radio.type = "radio"; radio.name = "certa"; radio.value = String(i);
+      radio.setAttribute("aria-label", "Alternativa " + LETRAS[i] + " é a certa");
+      if (certa === i) radio.checked = true;
+      var letra = criar("span", LETRAS[i], "letra");
+      var campo = document.createElement("input");
+      campo.type = "text"; campo.maxLength = 80; campo.className = "campo-alt";
+      campo.placeholder = "Alternativa " + LETRAS[i];
+      campo.setAttribute("aria-label", "Texto da alternativa " + LETRAS[i]);
+      campo.value = valores ? valores[i] : "";
+      linha.appendChild(radio); linha.appendChild(letra); linha.appendChild(campo);
+      box.appendChild(linha);
+    }
+  }
+
+  function desenharTimes() {
+    var box = el("lista-times");
+    box.textContent = "";
+    estado.times.forEach(function (nome, i) {
+      var chip = criar("span", null, "chip");
+      chip.appendChild(criar("span", nome));
+      var x = criar("button", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "Remover " + nome);
+      x.addEventListener("click", function () {
+        estado.times.splice(i, 1);
+        estado.jogo = null;
+        salvar(); desenharTimes();
+      });
+      chip.appendChild(x);
+      box.appendChild(chip);
+    });
+    if (!estado.times.length) box.appendChild(criar("span", "Nenhum time ainda.", "ajuda"));
+  }
+
+  function desenharPerguntas() {
+    var lista = el("lista-perguntas");
+    lista.textContent = "";
+    estado.perguntas.forEach(function (p, i) {
+      var li = criar("li");
+      li.appendChild(criar("strong", p.texto));
+      var acoes = criar("span", null, "item-acoes");
+      var bEditar = criar("button", "editar"); bEditar.type = "button";
+      bEditar.addEventListener("click", function () { iniciarEdicao(i); });
+      var bApagar = criar("button", "apagar"); bApagar.type = "button";
+      bApagar.addEventListener("click", function () {
+        estado.perguntas.splice(i, 1);
+        estado.jogo = null;
+        if (editando === i) cancelarEdicao();
+        salvar(); desenharPerguntas();
+      });
+      acoes.appendChild(bEditar); acoes.appendChild(bApagar);
+      li.appendChild(acoes);
+      var alts = criar("div");
+      p.alternativas.forEach(function (a, j) {
+        alts.appendChild(criar("span", LETRAS[j] + ") " + a + "   ", j === p.certa ? "certa" : ""));
+      });
+      li.appendChild(alts);
+      lista.appendChild(li);
+    });
+  }
+
+  function iniciarEdicao(i) {
+    var p = estado.perguntas[i];
+    editando = i;
+    el("texto-pergunta").value = p.texto;
+    montarCamposAlternativas(p.alternativas, p.certa);
+    el("btn-salvar-pergunta").textContent = "Salvar alteração";
+    el("btn-cancelar-edicao").classList.remove("oculto");
+    el("texto-pergunta").focus();
+  }
+
+  function cancelarEdicao() {
+    editando = -1;
+    el("form-pergunta").reset();
+    montarCamposAlternativas(null, -1);
+    el("btn-salvar-pergunta").textContent = "Salvar pergunta";
+    el("btn-cancelar-edicao").classList.add("oculto");
+    el("aviso-pergunta").textContent = "";
+  }
+
+  el("form-time").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nome = el("nome-time").value.trim();
+    if (!nome) return;
+    if (estado.times.some(function (t) { return t.toLowerCase() === nome.toLowerCase(); })) {
+      el("nome-time").select();
+      return;
+    }
+    estado.times.push(nome);
+    estado.jogo = null;
+    el("nome-time").value = "";
+    salvar(); desenharTimes();
+    el("nome-time").focus();
+  });
+
+  el("form-pergunta").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var aviso = el("aviso-pergunta");
+    var texto = el("texto-pergunta").value.trim();
+    var campos = Array.prototype.slice.call(document.querySelectorAll(".campo-alt"));
+    var alternativas = campos.map(function (c) { return c.value.trim(); });
+    var marcada = document.querySelector('input[name="certa"]:checked');
+    if (!texto) { aviso.textContent = "Escreva a pergunta."; return; }
+    if (alternativas.some(function (a) { return !a; })) { aviso.textContent = "Preencha as quatro alternativas."; return; }
+    if (!marcada) { aviso.textContent = "Marque qual alternativa é a certa."; return; }
+    var p = { texto: texto, alternativas: alternativas, certa: Number(marcada.value) };
+    if (editando >= 0) estado.perguntas[editando] = p; else estado.perguntas.push(p);
+    estado.jogo = null;
+    salvar();
+    cancelarEdicao();
+    desenharPerguntas();
+    el("texto-pergunta").focus();
+  });
+
+  el("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
+
+  el("btn-exemplo").addEventListener("click", function () {
+    if ((estado.times.length || estado.perguntas.length) &&
+        !confirm("Trocar o que você cadastrou pelo exemplo?")) return;
+    estado = {
+      times: ["Time do Panetone", "Time da Rabanada", "Time do Pavê"],
+      perguntas: [
+        { texto: "Quem queimou o peru em 2019?", alternativas: ["O tio", "A vó", "A mãe", "Ninguém, foi o forno"], certa: 3 },
+        { texto: "Qual doce sempre acaba primeiro na ceia?", alternativas: ["Pavê", "Rabanada", "Panetone", "Pudim"], certa: 1 },
+        { texto: "Quem sempre dorme antes da meia-noite?", alternativas: ["O vô", "O primo mais novo", "O cachorro", "Todo mundo, menos a vó"], certa: 0 },
+        { texto: "Que música toca todo ano na ceia?", alternativas: ["Jingle Bells", "Então é Natal", "Noite Feliz", "A do pavê"], certa: 1 }
+      ],
+      jogo: null
+    };
+    salvar(); cancelarEdicao(); desenharTimes(); desenharPerguntas();
+    el("aviso-comecar").textContent = "";
+  });
+
+  el("btn-limpar").addEventListener("click", function () {
+    if (!confirm("Apagar todos os times, perguntas e o placar?")) return;
+    estado = novoEstado();
+    salvar(); cancelarEdicao(); desenharTimes(); desenharPerguntas();
+    el("aviso-comecar").textContent = "";
+  });
+
+  el("btn-comecar").addEventListener("click", function () {
+    var aviso = el("aviso-comecar");
+    if (estado.times.length < 2) { aviso.textContent = "Cadastre pelo menos 2 times."; return; }
+    if (!estado.perguntas.length) { aviso.textContent = "Cadastre pelo menos 1 pergunta."; return; }
+    aviso.textContent = "";
+    // Retoma o jogo pausado, se existir; senão começa do zero.
+    if (!estado.jogo || estado.jogo.fim) {
+      estado.jogo = { atual: 0, revelada: false, placar: estado.times.map(function () { return 0; }), acertos: [], fim: false };
+    }
+    salvar();
+    desenharTelao();
+  });
+
+  /* ---------------- Telão ---------------- */
+
+  function desenharPlacar() {
+    var ul = el("placar");
+    ul.textContent = "";
+    estado.times.forEach(function (nome, i) {
+      var li = criar("li");
+      li.appendChild(criar("span", nome));
+      li.appendChild(criar("strong", String(estado.jogo.placar[i])));
+      ul.appendChild(li);
+    });
+  }
+
+  function desenharTelao() {
+    var jogo = estado.jogo;
+    if (jogo.fim) { desenharFinal(); return; }
+    mostrar("telao");
+    var p = estado.perguntas[jogo.atual];
+    el("contador").textContent = "Pergunta " + (jogo.atual + 1) + " de " + estado.perguntas.length;
+    el("pergunta-telao").textContent = p.texto;
+
+    // A resposta certa só ganha destaque depois de revelada.
+    var box = el("alternativas-telao");
+    box.textContent = "";
+    p.alternativas.forEach(function (a, j) {
+      var classe = "alternativa";
+      if (jogo.revelada) classe += j === p.certa ? " certa" : " apagada";
+      var d = criar("div", null, classe);
+      d.appendChild(criar("span", LETRAS[j], "letra"));
+      d.appendChild(criar("span", a));
+      box.appendChild(d);
+    });
+
+    var ctl = el("controle");
+    ctl.textContent = "";
+    if (!jogo.revelada) {
+      var bRevelar = criar("button", "Revelar resposta");
+      bRevelar.type = "button";
+      bRevelar.addEventListener("click", function () {
+        jogo.revelada = true;
+        jogo.acertos = [];
+        salvar(); desenharTelao();
+      });
+      ctl.appendChild(bRevelar);
+      bRevelar.focus();
+    } else {
+      ctl.appendChild(criar("span", "Quem acertou?", "rotulo"));
+      estado.times.forEach(function (nome, i) {
+        var b = criar("button", nome, "time");
+        b.type = "button";
+        b.setAttribute("aria-pressed", jogo.acertos.indexOf(i) >= 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          var k = jogo.acertos.indexOf(i);
+          if (k >= 0) jogo.acertos.splice(k, 1); else jogo.acertos.push(i);
+          salvar(); desenharTelao();
+        });
+        ctl.appendChild(b);
+      });
+      var ultima = jogo.atual === estado.perguntas.length - 1;
+      var bProx = criar("button", ultima ? "Marcar pontos e ver o campeão" : "Marcar pontos e próxima");
+      bProx.type = "button";
+      bProx.addEventListener("click", function () {
+        // Cada acerto vale 1 ponto. Erro não tira ponto.
+        jogo.acertos.forEach(function (i) { jogo.placar[i] += 1; });
+        jogo.acertos = [];
+        jogo.revelada = false;
+        if (ultima) jogo.fim = true; else jogo.atual += 1;
+        salvar(); desenharTelao();
+      });
+      ctl.appendChild(bProx);
+    }
+    desenharPlacar();
+  }
+
+  function desenharFinal() {
+    mostrar("final");
+    var placar = estado.jogo.placar;
+    var max = Math.max.apply(null, placar);
+    var lideres = estado.times.filter(function (_, i) { return placar[i] === max; });
+    if (lideres.length === 1) {
+      el("final-titulo").textContent = "Time campeão";
+      el("final-campeao").textContent = lideres[0];
+    } else {
+      // Empate: regra ainda [A DEFINIR] no PRD. O protótipo só mostra os empatados.
+      el("final-titulo").textContent = "Empate!";
+      el("final-campeao").textContent = lideres.join(" e ");
+    }
+    el("final-pontos").textContent = max + (max === 1 ? " ponto" : " pontos");
+
+    var tabela = el("final-tabela");
+    tabela.textContent = "";
+    estado.times
+      .map(function (nome, i) { return { nome: nome, pontos: placar[i] }; })
+      .sort(function (a, b) { return b.pontos - a.pontos; })
+      .forEach(function (t) {
+        var tr = criar("tr");
+        tr.appendChild(criar("td", t.nome));
+        tr.appendChild(criar("td", String(t.pontos)));
+        tabela.appendChild(tr);
+      });
+  }
+
+  el("btn-sair").addEventListener("click", function () {
+    mostrar("organizador");
+    el("aviso-comecar").textContent = "Jogo pausado na pergunta " + (estado.jogo.atual + 1) + ". Clique em Começar no telão para continuar. Se mudar times ou perguntas, o jogo recomeça.";
+  });
+  el("btn-final-voltar").addEventListener("click", function () { mostrar("organizador"); });
+  el("btn-final-novo").addEventListener("click", function () {
+    estado.jogo = null; salvar();
+    el("btn-comecar").click();
+  });
+
+  /* ---------------- Início ---------------- */
+  montarCamposAlternativas(null, -1);
+  desenharTimes();
+  desenharPerguntas();
+  if (estado.jogo && !estado.jogo.fim && estado.times.length >= 2 && estado.perguntas[estado.jogo.atual]) {
+    el("aviso-comecar").textContent = "Tem um jogo pausado na pergunta " + (estado.jogo.atual + 1) + ". Clique em Começar no telão para continuar.";
+  }
+})();
+</script>
+</body>
+</html>

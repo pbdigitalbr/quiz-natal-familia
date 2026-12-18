@@ -1,0 +1,13 @@
+# Nunca vai pro GitHub
+.env
+.env.local
+
+# Skill do curso Hangar Dev (privada, não pode subir)
+.claude/
+.agents/
+LEIA-ME.md
+
+# Arquivos do sistema e dependências
+node_modules/
+.DS_Store
+Thumbs.db
