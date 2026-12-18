@@ -138,7 +138,9 @@
     border: 1px solid var(--pinheiro-borda); border-radius: 20px; padding: 12px;
   }
   .resumo { color: var(--texto-2); font-weight: 500; padding-left: 8px; font-variant-numeric: tabular-nums; }
-  #aviso-comecar { color: var(--dourado); }
+  /* O aviso mora dentro da barra fixa: aparece sempre colado no botão, em qualquer ponto da rolagem. */
+  #aviso-comecar { color: var(--dourado); flex-basis: 100%; margin: 0; min-height: 0; padding: 2px 8px 4px; }
+  #aviso-comecar:empty { display: none; }
 
   /* =========================================================
      TELÃO (TV ou projetor, leitura a 3 a 5 metros)
@@ -404,8 +406,8 @@
     <div class="acoes" style="margin:0">
       <button type="button" class="btn-ouro btn-grande" id="btn-comecar"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Começar no telão</button>
     </div>
+    <p class="aviso" id="aviso-comecar" role="alert"></p>
   </div>
-  <p class="aviso" id="aviso-comecar" role="alert"></p>
 </main>
 
 <!-- ============ TELÃO ============ -->
@@ -680,8 +682,15 @@
 
   el("btn-comecar").addEventListener("click", function () {
     var aviso = el("aviso-comecar");
-    if (estado.times.length < 2) { aviso.textContent = "Cadastre pelo menos 2 times."; return; }
-    if (!estado.perguntas.length) { aviso.textContent = "Cadastre pelo menos 1 pergunta."; return; }
+    var faltaTimes = Math.max(0, 2 - estado.times.length);
+    var faltaPerguntas = estado.perguntas.length ? 0 : 1;
+    if (faltaTimes || faltaPerguntas) {
+      var falta = [];
+      if (faltaTimes) falta.push((estado.times.length ? "mais " : "") + plural(faltaTimes, "time", "times"));
+      if (faltaPerguntas) falta.push("1 pergunta");
+      aviso.textContent = "Para começar, falta cadastrar " + falta.join(" e ") + ". O jogo pede pelo menos 2 times e 1 pergunta.";
+      return;
+    }
     aviso.textContent = "";
     // Retoma o jogo pausado, se existir; senão começa do zero.
     if (!estado.jogo || estado.jogo.fim) {
