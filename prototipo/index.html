@@ -214,6 +214,11 @@
   .cab-dir { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .sair { min-height: 44px; padding: 0 14px; opacity: .6; font-size: .9rem; }
   .sair:hover, .sair:focus-visible { opacity: 1; }
+  .btn-som[data-som="on"] { opacity: .85; }
+  @media (max-width: 640px) {
+    .btn-som { width: 44px; padding: 0; justify-content: center; }
+    .btn-som span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 
   /* ---------- Celular e telas estreitas ---------- */
   @media (max-width: 860px) {
@@ -344,6 +349,8 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
   <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
   <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -406,7 +413,7 @@
   <section class="palco" aria-live="polite">
     <div class="telao-cab">
       <div class="marca"><svg width="56" height="56" aria-hidden="true"><use href="#logo"/></svg><span class="nome-marca">Ho Ho <span class="quem">Quem?</span></span></div>
-      <div class="cab-dir"><div class="contador" id="contador"></div><button type="button" class="btn-linha sair" id="btn-sair" title="Volta para a tela do organizador. O placar fica guardado."><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg>Pausar</button></div>
+      <div class="cab-dir"><div class="contador" id="contador"></div><button type="button" class="btn-linha sair btn-som" id="btn-som" title="Liga ou desliga o som do duende. A escolha fica salva neste aparelho."><svg class="ico" aria-hidden="true"><use href="#i-som"/></svg><span id="btn-som-texto">Som ligado</span></button><button type="button" class="btn-linha sair" id="btn-sair" title="Volta para a tela do organizador. O placar fica guardado."><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg>Pausar</button></div>
     </div>
     <h2 class="pergunta" id="pergunta-telao"></h2>
     <div class="alternativas" id="alternativas-telao"></div>
@@ -713,6 +720,61 @@
     }
   }
 
+  // Som do duende: gerado na hora pela Web Audio API (nenhum arquivo de áudio).
+  // Nada toca antes do primeiro clique ou tecla na página (regra dos navegadores e nossa).
+  var CHAVE_SOM = "hohoquem-som";
+  var somLigado = true;
+  try { somLigado = localStorage.getItem(CHAVE_SOM) !== "0"; } catch (err) { /* segue ligado */ }
+  var audio = null, interagiu = false;
+  function prepararAudio() {
+    interagiu = true;
+    if (!somLigado) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audio) { try { audio = new AC(); } catch (err) { return; } }
+    if (audio.state === "suspended") audio.resume();
+  }
+  document.addEventListener("pointerdown", prepararAudio, true);
+  document.addEventListener("keydown", prepararAudio, true);
+
+  // "Plim" descendente + risadinha travessa (4 "hi" caindo). Dura uns 0,75 s.
+  function tocarRoubo() {
+    if (!somLigado || !interagiu || !audio) return;
+    var t0 = audio.currentTime + 0.02;
+    var saida = audio.createGain(); saida.gain.value = 0.22;
+    var filtro = audio.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 3200;
+    filtro.connect(saida); saida.connect(audio.destination);
+    function nota(tipo, f1, f2, ini, dur, vol) {
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = tipo;
+      o.frequency.setValueAtTime(f1, ini);
+      o.frequency.exponentialRampToValueAtTime(f2, ini + dur);
+      g.gain.setValueAtTime(0.0001, ini);
+      g.gain.exponentialRampToValueAtTime(vol, ini + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, ini + dur);
+      o.connect(g); g.connect(filtro);
+      o.start(ini); o.stop(ini + dur + 0.02);
+    }
+    nota("triangle", 1568, 1480, t0, 0.16, 0.9);
+    nota("triangle", 1175, 1100, t0 + 0.11, 0.22, 0.8);
+    var hi = [880, 830, 760, 680];
+    for (var i = 0; i < hi.length; i++) nota("square", hi[i] * 1.12, hi[i] * 0.9, t0 + 0.34 + i * 0.1, 0.07, 0.35);
+  }
+
+  function desenharBotaoSom() {
+    var b = el("btn-som");
+    b.setAttribute("data-som", somLigado ? "on" : "off");
+    b.querySelector("use").setAttribute("href", somLigado ? "#i-som" : "#i-mudo");
+    el("btn-som-texto").textContent = somLigado ? "Som ligado" : "Som desligado";
+  }
+  el("btn-som").addEventListener("click", function () {
+    somLigado = !somLigado;
+    try { localStorage.setItem(CHAVE_SOM, somLigado ? "1" : "0"); } catch (err) { /* vale só nesta visita */ }
+    if (somLigado) prepararAudio();
+    desenharBotaoSom();
+  });
+  desenharBotaoSom();
+
   // Quando ninguém acerta, o duende aparece por alguns segundos.
   var timerRoubo = null;
   function mostrarRoubo() {
@@ -720,6 +782,7 @@
     box.classList.remove("oculto");
     var d = box.querySelector(".roubo-duende");
     d.classList.remove("pula"); void d.getBoundingClientRect(); d.classList.add("pula");
+    tocarRoubo();
     clearTimeout(timerRoubo);
     timerRoubo = setTimeout(fecharRoubo, 3000);
   }
